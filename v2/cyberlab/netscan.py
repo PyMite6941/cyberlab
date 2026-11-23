@@ -58,8 +58,10 @@ class PublicSite(pages.LabHandler):
 
 
 class Console(pages.LabHandler):
-    server_version = "Northwind-Maintenance/0.9"
-    sys_version = ""
+    # A forgotten Python 2 dev server: realistic, and a header nmap -sV recognises
+    # (a made-up name shows as "unknown", and students skip the port).
+    server_version = "BaseHTTP/0.3"
+    sys_version = "Python/2.7.18"
     site = "Northwind maintenance console"
 
     def do_GET(self) -> None:  # noqa: N802

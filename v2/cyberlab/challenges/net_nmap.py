@@ -65,7 +65,8 @@ register(NetNmap(
         "A port is open if something answers on it. nmap asks every port in a range: "
         "nmap -p <first>-<last> 127.0.0.1   (the range is in the start output).",
         "Add -sV and nmap also identifies each service. You should see three open ports: "
-        "the website, an FTP server, and a second HTTP service.",
+        "the website (nginx), an FTP server, and a second HTTP service (an old Python "
+        "web server). If nmap says the host seems down, add -Pn.",
         "Open the second HTTP service: curl http://127.0.0.1:<its port>/   The flag is on "
         "that page.",
     ],
