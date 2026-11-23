@@ -147,6 +147,11 @@ class LabHandler(BaseHTTPRequestHandler):
         if self.command != "HEAD":
             self.wfile.write(data)
 
+    def version_string(self) -> str:
+        # The stock version adds " " + sys_version even when it's empty, and the
+        # trailing space stops nmap -sV recognising the server ("unknown").
+        return f"{self.server_version} {self.sys_version}".strip()
+
     def not_found(self) -> None:
         self.send_page(404, "Not found", "<p>Not found.</p>")
 

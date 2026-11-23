@@ -33,6 +33,9 @@ from cyberlab.workspace import Workspace
 
 SITE = "Northwind Timesheets"
 FAILURE = "Invalid username or password"  # what hydra's F= condition looks for
+# Printed on success. The success page must never contain FAILURE (not even in a
+# lesson snippet), or hydra reads the right password as a failed guess.
+SUCCESS = "Welcome back"
 
 LOGIN_FORM = """
 <form method="post" action="/login">
@@ -77,13 +80,19 @@ class Handler(pages.LabHandler):
         if username != expected_user or password != expected_pw:
             with cls._lock:
                 cls.attempts += 1
-            self.send_page(401, "Log in", f'<p class="error">{FAILURE}.</p>{LOGIN_FORM}')
+            # 200, like most real login forms: Hydra's http-post-form treats a 401
+            # as HTTP Basic auth and gives up, so the failure is the page text.
+            self.send_page(200, "Log in", f'<p class="error">{FAILURE}.</p>{LOGIN_FORM}')
             return
 
         with cls._lock:
             failed = cls.attempts
-        body = (f"<p>Welcome back, {html.escape(username)}.</p><p>Admin console unlocked.</p>"
+        body = (f"<p>{SUCCESS}, {html.escape(username)}.</p><p>Admin console unlocked.</p>"
                 + pages.flag_box(self.ws.flag("dict-hydra")) + self.lesson(password, failed))
+        # The lesson shows the hydra command, which contains FAILURE. Hydra matches
+        # F= against the raw bytes, so write one space as an entity: the page reads
+        # (and copies) the same, but hydra no longer sees "failure" on success.
+        body = body.replace(FAILURE, FAILURE.replace(" ", "&#32;", 1))
         self.send_page(200, "Welcome", body)
 
     def lesson(self, password: str, failed: int) -> str:
@@ -103,7 +112,7 @@ class Handler(pages.LabHandler):
              ("The same attack with nothing but curl and a loop",
               "while read -r pw; do\n"
               f"  curl -s {self.base_url}/login -d username=admin --data-urlencode \"password=$pw\" \\\n"
-              f"    | grep -q '{FAILURE}' || {{ echo \"found: $pw\"; break; }}\n"
+              f"    | grep -q '{SUCCESS}' && {{ echo \"found: $pw\"; break; }}\n"
               f"done < {wordlist}")],
             submit=f"cyberlab submit dict-hydra {password}",
         )

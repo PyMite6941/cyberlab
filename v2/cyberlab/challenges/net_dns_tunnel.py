@@ -58,9 +58,10 @@ class NetDnsTunnel(Challenge):
             ("List TXT queries and the names they request",
              f"tshark -r {capture} -Y 'dns.qry.type==16' "
              "-T fields -e ip.src -e dns.qry.name"),
-            ("Rank requested domains to find unusually repeated destinations",
+            ("Count queries per registered domain (the last two labels). Every tunnel "
+             "query is unique, so only grouping them by domain shows the volume",
              f"tshark -r {capture} -Y dns -T fields -e dns.qry.name "
-             "| sort | uniq -c | sort -rn | head"),
+             "| awk -F. '{print $(NF-1)\".\"$NF}' | sort | uniq -c | sort -rn | head"),
         ]
 
 

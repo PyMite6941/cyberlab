@@ -38,6 +38,15 @@ from cyberlab.workspace import Workspace  # noqa: E402
 
 INJECTIONS = ["admin' --", "' OR 1=1 --", "' OR '1'='1' --"]
 
+# (password, salt): output of `openssl passwd -1 -salt <salt> <password>`
+MD5_CRYPT_VECTORS = {
+    ("summer2024", "abcdefgh"): "$1$abcdefgh$dy9sBzz.huLOtK3738d3E1",
+    ("p", "Ab./xy01"): "$1$Ab./xy01$leif1IgEDxK/6Uoih9AAT.",
+    ("Summer2024!", "zz9.Q/aa"): "$1$zz9.Q/aa$W2a6fZUU2glOEzZ2Jh3eU1",
+    ("a much longer password over sixteen chars", "saltsalt"): "$1$saltsalt$ZIImOoXBiby9AhSl/xoLK/",
+    ("dragon", "x"): "$1$x$h71p6lLs.cctm.4kk6uKE.",
+}
+
 
 def post_login(port: int, username: str, password: str = "x"):
     """POST /login; return (status, body) without raising on 4xx/5xx."""
@@ -571,10 +580,25 @@ class TestChallengeDebriefs(TempHome):
         self.assertTrue(challenge.check(ws, answer))
         ip, line = answer.split(":")
         self.assertTrue(challenge.check(ws, f"{ip} line {line}"))
-        self.assertFalse(challenge.check(ws, f"{ip}:6"))
+        self.assertFalse(challenge.check(ws, f"{ip}:{int(line) - 1}"))
         self.assertFalse(challenge.check(ws, "192.0.2.1:7"))
-        log_path = self.home / "web-log-forensics" / "access.log"
-        self.assertIn("..%2f..%2fetc%2fpasswd", log_path.read_text(encoding="utf-8").splitlines()[6])
+        # The start text must not give the line away.
+        self.assertNotIn(f":{line}", details)
+        log = (self.home / "web-log-forensics" / "access.log").read_text(encoding="utf-8").splitlines()
+        self.assertIn("..%2f..%2fetc%2fpasswd", log[int(line) - 1])
+        self.assertTrue(log[int(line) - 1].startswith(ip + " "))
+        # It really is the first traversal: nothing earlier looks like one.
+        for earlier in log[:int(line) - 1]:
+            self.assertNotIn("..", earlier)
+            self.assertNotIn("%2f", earlier)
+        # The taught grep finds it: its first match is the evidence line.
+        import re, shlex as _shlex
+        cmd = _shlex.split(challenge.snippets(ws)[0][1])
+        self.assertEqual(cmd[:2], ["grep", "-niE"])
+        hits = [i for i, l in enumerate(log, 1) if re.search(cmd[2], l, re.I)]
+        self.assertEqual(hits[0], int(line))
+        # Hints don't give the line away either.
+        self.assertFalse(any(f"line {line}" in h for h in challenge.hints))
 
 
 import struct  # noqa: E402
@@ -774,9 +798,16 @@ class TestDictJohn(TempHome):
         commands = [shlex.split(line.strip()) for line in details.splitlines()
                     if line.strip().startswith("john ")]
 
-        self.assertEqual(commands[0][2], f"--wordlist={word_path}")
-        self.assertEqual(commands[0][3], hash_path)
-        self.assertEqual(commands[1], ["john", "--show", "--format=raw-md5", hash_path])
+        # No --format: Ubuntu's John (the core build) has no raw-md5 and detects $1$ itself.
+        self.assertEqual(commands[0], ["john", f"--wordlist={word_path}", hash_path])
+        self.assertEqual(commands[1], ["john", "--show", hash_path])
+
+    def test_md5_crypt_matches_openssl(self):
+        from cyberlab.challenges.dict_john import md5_crypt
+        # Each expected value is the output of: openssl passwd -1 -salt <salt> <password>
+        for (pw, salt), expected in MD5_CRYPT_VECTORS.items():
+            with self.subTest(pw=pw):
+                self.assertEqual(md5_crypt(pw, salt), expected)
 
     def test_check_accepts_correct_and_rejects_wrong(self):
         ws = Workspace(self.home)
@@ -810,8 +841,10 @@ class TestHttpAuth(TempHome):
             self.assertIn('name="username"', r.read().decode())
 
     def test_wrong_password_is_rejected(self):
+        # 200 with the failure text, not 401: Hydra's http-post-form needs that.
         status, body = post_login(self.port, "admin", "guess")
-        self.assertEqual(status, 401)
+        self.assertEqual(status, 200)
+        self.assertIn("Invalid username or password", body)
         self.assertNotIn("FLAG{", body)
 
     def test_correct_password_shows_the_flag(self):
@@ -820,6 +853,9 @@ class TestHttpAuth(TempHome):
         self.assertEqual(status, 200)
         self.assertIn(self.ws.flag("dict-hydra"), body)
         self.assertIn("Welcome back, admin", body)
+        # hydra's F= test: if the success page contains the failure text, hydra
+        # treats the right password as wrong and reports 0 valid passwords.
+        self.assertNotIn("Invalid username or password", body)
         self.assertIn("Why it matters in practice", body)
         self.assertIn("How to defend", body)
 

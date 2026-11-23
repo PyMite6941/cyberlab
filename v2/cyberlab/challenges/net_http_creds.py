@@ -30,11 +30,13 @@ class NetHttpCreds(Challenge):
             pkts.append(pcap.tcp_data(t, CLIENT, SERVER, rng.randint(40000, 60000), 80,
                                       f"GET / HTTP/1.1\r\nHost: {host}\r\n\r\n"))
             t += rng.uniform(0.1, 0.5)
-        # The login POST, over HTTP, with the password in the clear.
+        # The login POST, over HTTP, with the password in the clear. Without a
+        # Content-Length, Wireshark treats the body as empty and won't show it.
+        form = f"username=alice&password={pw}"
         pkts.append(pcap.tcp_data(t, CLIENT, SERVER, rng.randint(40000, 60000), 80,
                                    "POST /login HTTP/1.1\r\nHost: intranet.local\r\n"
-                                   "Content-Type: application/x-www-form-urlencoded\r\n\r\n"
-                                   f"username=alice&password={pw}"))
+                                   "Content-Type: application/x-www-form-urlencoded\r\n"
+                                   f"Content-Length: {len(form)}\r\n\r\n{form}"))
         path = ws.path("net-http-creds", "capture.pcap")
         pcap.write_pcap(str(path), pkts)
         return (f"Capture: {path}\n"
@@ -66,7 +68,7 @@ register(NetHttpCreds(
     hints=[
         "Open the capture and filter to HTTP. One request is a login (POST /login).",
         "In Wireshark, right-click that packet and 'Follow > HTTP Stream'; the form body is in plain text.",
-        "With tshark:  tshark -r capture.pcap -Y 'http.request.method==POST' -T fields -e http.file_data",
+        "With tshark:  tshark -r capture.pcap -Y 'http.request.method==POST' -T fields -e urlencoded-form.key -e urlencoded-form.value",
     ],
     tools=["Wireshark", "tshark"],
     vulnerability="Cleartext credentials sniffed from HTTP",
