@@ -84,6 +84,8 @@ register(LogWebScan(
         "(e.g. /backup-abc123/).",
     ],
     tools=["grep", "awk"],
+    vulnerability="Sensitive files left on a web server, hidden only by an unlinked path",
+    wiki="https://en.wikipedia.org/wiki/Security_through_obscurity",
     learned=("You picked one noisy client out of an access log, filtered its requests by "
              "HTTP status, and found the single path that returned 200 among a flood of "
              "404s — the hidden resource the scan actually uncovered."),

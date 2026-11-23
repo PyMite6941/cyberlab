@@ -72,6 +72,8 @@ register(LogSudoEsc(
         "or 'session opened for user root by <user>'.",
     ],
     tools=["grep", "awk", "sort"],
+    vulnerability="Privilege escalation through overly broad sudo rights",
+    wiki="https://en.wikipedia.org/wiki/Privilege_escalation",
     learned=("You listed every user who ran sudo, set aside the known admins, and found a "
              "non-admin who opened a root shell — privilege escalation recorded plainly in "
              "auth.log."),

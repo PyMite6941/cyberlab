@@ -72,6 +72,8 @@ register(LogSshBrute(
         "grep 'Failed password' auth.log | grep -oE 'from [0-9.]+' | sort | uniq -c | sort -rn | head",
     ],
     tools=["grep", "awk", "sort"],
+    vulnerability="SSH password guessing (brute force) with no lockout",
+    wiki="https://en.wikipedia.org/wiki/Brute-force_attack",
     learned=("You separated failed from successful SSH logins and ranked failures by "
              "source address to find one host that guessed passwords repeatedly and then "
              "succeeded — the signature of a brute-force attack in auth.log."),
