@@ -6,7 +6,7 @@ standard tools, then submit an answer for immediate feedback.
 
 ## Current baseline
 
-- Eleven challenges across web, network, password-audit and log-analysis tracks, with local
+- Sixteen challenges across web, network, password-audit and log-analysis tracks, with local
   HTTP targets or synthetic packet captures.
 - Practical debriefs after successful submissions and through `cyberlab learn`,
   including reusable commands, defensive guidance and AP Cybersecurity mapping.
@@ -16,22 +16,26 @@ standard tools, then submit an answer for immediate feedback.
 
 ## Recommended next steps
 
-1. **Broaden the web track:** add isolated challenges for session handling and
-   safe upload validation. Reflected XSS, IDOR and directory discovery already
-   have local labs. Give each new challenge its own target behavior, hints,
-   checker, debrief and tests; do not make a class exercise depend on an
-   external service.
-2. **Extend offline evidence labs:** the network track already provides
-   synthetic captures for cleartext HTTP credentials, port scanning and DNS
-   tunneling. Add new evidence only when it teaches a distinct investigation
-   skill, and keep it usable without network access.
-3. **Build a log-analysis track:** web access-log forensics is implemented.
-   Add synthetic SSH and operating-system event logs with guided evidence-based
-   investigations.
-4. **Improve class operations:** support difficulty filtering, clearer
-   per-challenge state, and a teacher-friendly way to combine reports while
-   minimizing identifying data. Keep reports explicit that local progress is
-   not tamper-proof verification.
+1. **Verify every lab with the bundled tools, automatically.** Several labs
+   passed the unit tests but couldn't be solved with the real tools (no
+   raw-md5 in Ubuntu's John, hydra's F= text on the success page, nmap -sV not
+   recognising a made-up Server header, a taught grep that missed the encoded
+   traversal). Add a CI job that installs the bundle on Ubuntu 24.04 and runs
+   each challenge's taught commands end to end, then submits the result.
+2. **Improve class operations:** a `cyberlab roster` command that combines
+   students' `report --json` files into one table, difficulty filtering in
+   `list`, and an optional teacher-signed report (an HMAC keyed by a class
+   secret) so hand-ins can be checked. Until then, reports stay explicitly
+   not tamper-proof.
+3. **Harder variants of existing labs:** most labs are easy. Add medium/hard
+   twins that remove the scaffolding: a blind SQL injection, an XSS behind a
+   naive filter, a rule-based crack where the password isn't in the list as-is,
+   and hydra against a login with a CSRF token.
+4. **Close AP CED gaps:** Unit 3 (cleartext FTP/Telnet credentials, ARP
+   spoofing evidence in a pcap), Unit 4 (a device hardening/audit lab:
+   world-writable files, SUID binaries, default creds), Unit 5 (SSRF).
+   Unit 2 (physical security) suits a log lab: badge-reader records showing
+   tailgating.
 5. **Expand deployment coverage only with tests:** retain Linux Mint as the
    supported baseline; add other platforms only after target start/stop,
    workspace paths, and installer behavior are verified there.
