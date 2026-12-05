@@ -43,7 +43,20 @@ register(WebIdor(
     ],
     tools=["Firefox", "curl"],
     vulnerability="Insecure direct object reference (IDOR)",
+    root_cause=("The server used an object identifier supplied by the requester without "
+                "checking that the authenticated user was permitted to read that specific "
+                "record."),
+    software_lesson=("This exercise shows that authentication and authorization are "
+                     "different checks. Every server-side operation on a record must verify "
+                     "the current user's permission for that object; hiding or changing an "
+                     "identifier is not access control."),
     wiki="https://en.wikipedia.org/wiki/Insecure_direct_object_reference",
+    research=[
+        ("PortSwigger: insecure direct object references",
+         "https://portswigger.net/web-security/access-control/idor"),
+        ("OWASP API Security: broken object-level authorization",
+         "https://owasp.org/API-Security/editions/2023/en/0xa1-broken-object-level-authorization/"),
+    ],
     learned=("You changed the identifier for an object and the server returned someone "
              "else's record. Authentication tells the application who the requester is; "
              "authorization must separately decide whether that requester may access each "

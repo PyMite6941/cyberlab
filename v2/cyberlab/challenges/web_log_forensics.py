@@ -99,12 +99,27 @@ register(WebLogForensics(
         "Use grep -n to find requests containing ../ or its URL-encoded forms (..%2f, "
         "%2e%2e), or a sensitive path such as etc/passwd (the / may be encoded as %2f too).",
         "Compare the source IP on suspicious lines with nearby ordinary requests.",
-        "grep -n prints each match's line number first: '23:192.0.2.9 - - ...' is line 23. "
+        "grep -n prints each match's line number first: '<line>:192.0.2.9 - - ...' shows "
+        "the matching line number before the log entry. "
         "Take the earliest match and submit its IP and line number as IP:LINE.",
     ],
     tools=["grep", "awk", "sed"],
     vulnerability="Directory (path) traversal",
+    root_cause=("The synthetic log records a traversal attempt aimed at a sensitive file, "
+                "but its HTTP 400 response means this request was rejected. In a vulnerable "
+                "file handler, the root cause would be accepting a user-supplied path "
+                "without resolving and confining it to an allowed directory."),
+    software_lesson=("This exercise shows both how unsafe path handling can threaten files "
+                     "and how incident responders must separate an attempted attack from "
+                     "a successful one. Validate paths against an allowed base and use "
+                     "status codes plus application and host evidence to establish impact."),
     wiki="https://en.wikipedia.org/wiki/Path_traversal_attack",
+    research=[
+        ("PortSwigger: path traversal",
+         "https://portswigger.net/web-security/file-path-traversal"),
+        ("OWASP: path traversal",
+         "https://owasp.org/www-community/attacks/Path_Traversal"),
+    ],
     learned=("You used a specific access-log entry as evidence: one line contains an "
              "encoded traversal sequence (..%2f is ../) aimed at /etc/passwd. The same "
              "address probed robots.txt just before, which is typical reconnaissance. The source IP "

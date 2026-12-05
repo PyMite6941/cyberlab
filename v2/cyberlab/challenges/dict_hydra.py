@@ -88,7 +88,20 @@ register(DictHydra(
     ],
     tools=["hydra", "curl"],
     vulnerability="Online dictionary attack on a login with no rate limiting",
+    root_cause=("The login accepted unlimited attempts and one account used a password "
+                "present in a common candidate list. Each request was processed normally, "
+                "but the service did not slow or detect repeated guessing."),
+    software_lesson=("This exercise shows that secure authentication needs layered "
+                     "controls, not just a password form. Add risk-aware throttling, "
+                     "multi-factor authentication, monitoring, and recovery flows that "
+                     "resist abuse without creating easy denial of service."),
     wiki="https://en.wikipedia.org/wiki/Dictionary_attack",
+    research=[
+        ("OWASP: authentication guidance",
+         "https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html"),
+        ("MITRE ATT&CK: brute force",
+         "https://attack.mitre.org/techniques/T1110/"),
+    ],
     learned=("You guessed a password against a live login, hundreds of times in a few "
              "seconds, and the login never objected. Nothing was exploited: the form did its "
              "job every time. The weaknesses were a password common enough to be in a list "

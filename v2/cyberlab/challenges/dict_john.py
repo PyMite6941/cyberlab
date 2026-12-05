@@ -148,7 +148,20 @@ register(DictJohn(
     ],
     tools=["john"],
     vulnerability="Weak passwords stored with a fast, outdated hash (MD5-crypt)",
+    root_cause=("The stored hashes use a fast, outdated password-hashing scheme, and "
+                "the selected passwords are easy to guess. Once hashes are exposed, "
+                "guessing can happen offline without the login's rate limits."),
+    software_lesson=("This exercise shows why password storage must assume the database "
+                     "could be stolen. Use a unique salt and a modern, deliberately slow "
+                     "password-hashing function, and encourage unique passwords so one "
+                     "breach does not unlock other accounts."),
     wiki="https://en.wikipedia.org/wiki/Password_cracking",
+    research=[
+        ("OWASP: password storage",
+         "https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html"),
+        ("RFC 9106: Argon2 memory-hard function",
+         "https://www.rfc-editor.org/rfc/rfc9106"),
+    ],
     learned=("A hash can't be turned back into a password, but nothing stops you hashing "
              "guesses and comparing. John hashed 400 candidate passwords and matched three of "
              "them in a second or two. Each hash has its own salt, so every guess had to be "

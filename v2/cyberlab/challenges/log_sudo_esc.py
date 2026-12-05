@@ -73,7 +73,21 @@ register(LogSudoEsc(
     ],
     tools=["grep", "awk", "sort"],
     vulnerability="Privilege escalation through overly broad sudo rights",
+    root_cause=("In the synthetic scenario, a non-admin can use sudo to start an "
+                "unrestricted root shell. That permission grants far more authority "
+                "than a narrowly scoped administrative command; logs show the action "
+                "but do not establish intent by themselves."),
+    software_lesson=("This exercise shows why operating systems enforce least privilege "
+                     "and record privileged actions. Give people only the commands they "
+                     "need, protect logs from tampering, and verify context before "
+                     "classifying an unusual administrative event as malicious."),
     wiki="https://en.wikipedia.org/wiki/Privilege_escalation",
+    research=[
+        ("MITRE ATT&CK: sudo and Sudo Caching",
+         "https://attack.mitre.org/techniques/T1548/003/"),
+        ("sudoers manual: configuration and privilege rules",
+         "https://www.sudo.ws/docs/man/sudoers.man/"),
+    ],
     learned=("You listed every user who ran sudo, set aside the known admins, and found a "
              "non-admin who opened a root shell — privilege escalation recorded plainly in "
              "auth.log."),

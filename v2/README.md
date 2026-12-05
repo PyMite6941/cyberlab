@@ -43,7 +43,10 @@ Example: `cyberlab start web-sqli` prints a URL like `http://127.0.0.1:8080/logi
 Open it in Firefox, or use curl or sqlmap, find the flag, and submit it.
 After a correct answer, cyberlab names the vulnerability (with a link to its
 Wikipedia article), explains what happened and why it matters in practice,
-gives lab-scoped commands to try, and lists defenses. It also adds the
+explains why the weakness or activity was possible and what it teaches about
+building and operating software, gives lab-scoped commands to try, and lists
+defenses. It also includes curated links for researching the topic further.
+The same debrief and links appear on
 challenge to your learning page, `~/cyberlab/learn.html`; `cyberlab learn`
 opens it. Unsolved challenges appear there by title only. Run
 `cyberlab learn <id>` any time to review that debrief. Start the challenge

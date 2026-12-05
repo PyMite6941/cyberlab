@@ -72,7 +72,20 @@ register(NetNmap(
     ],
     tools=["nmap", "curl", "nc"],
     vulnerability="Unneeded exposed services (attack surface)",
+    root_cause=("Services that were no longer needed remained reachable, including a "
+                "maintenance service without a login. An unusual port or a forgotten "
+                "service does not prevent discovery."),
+    software_lesson=("This exercise shows why systems need an accurate service inventory "
+                     "and secure defaults. Each listening service adds code and access "
+                     "paths to maintain; disable what is unnecessary and restrict what "
+                     "must remain."),
     wiki="https://en.wikipedia.org/wiki/Attack_surface",
+    research=[
+        ("MITRE ATT&CK: network service discovery",
+         "https://attack.mitre.org/techniques/T1046/"),
+        ("NIST SP 800-115: technical guide to security testing",
+         "https://csrc.nist.gov/pubs/sp/800/115/final"),
+    ],
     learned=("You asked a hundred ports whether anything was listening, and found two "
              "services the owner had forgotten: an FTP server whose banner gives away its "
              "exact version, and a maintenance console with no login. Running it on an odd "

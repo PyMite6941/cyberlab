@@ -73,7 +73,20 @@ register(WebGobuster(
     ],
     tools=["gobuster", "curl", "Firefox"],
     vulnerability="Hidden but unprotected files (security through obscurity)",
+    root_cause=("A sensitive backup was placed under a web-accessible path without an "
+                "authorization check. The fact that no page linked to the directory only "
+                "made it less obvious; it did not make it private."),
+    software_lesson=("This exercise shows that deployment choices are part of application "
+                     "security. Do not publish backups, credentials, or development files; "
+                     "use actual authorization for private resources instead of relying on "
+                     "unguessable or undocumented URLs."),
     wiki="https://en.wikipedia.org/wiki/Security_through_obscurity",
+    research=[
+        ("CWE-552: files or directories accessible to external parties",
+         "https://cwe.mitre.org/data/definitions/552.html"),
+        ("OWASP Top 10: security misconfiguration",
+         "https://owasp.org/Top10/A05_2021-Security_Misconfiguration/"),
+    ],
     learned=("You found a directory by guessing its name. The server answers 404 for "
              "paths that don't exist and something else for paths that do, so a wordlist "
              "and a loop map out everything on the site, linked or not. The directory held "

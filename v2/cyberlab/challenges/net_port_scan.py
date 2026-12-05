@@ -75,7 +75,21 @@ register(NetPortScan(
     ],
     tools=["Wireshark", "tshark"],
     vulnerability="Port scanning (network reconnaissance)",
+    root_cause=("The capture contains a host sending TCP connection attempts to many "
+                "destination ports in a short time. This pattern is possible because "
+                "reachable hosts can be probed; a scan by itself does not prove a "
+                "vulnerability or a successful compromise."),
+    software_lesson=("This exercise shows that security monitoring relies on patterns "
+                     "and context, not one suspicious packet. Systems should expose only "
+                     "necessary services, while defenders correlate scan-like activity "
+                     "with authorization, timing, and later events."),
     wiki="https://en.wikipedia.org/wiki/Port_scanner",
+    research=[
+        ("MITRE ATT&CK: network service discovery",
+         "https://attack.mitre.org/techniques/T1046/"),
+        ("NIST SP 800-115: authorized security testing",
+         "https://csrc.nist.gov/pubs/sp/800/115/final"),
+    ],
     learned=("You identified a host sending many TCP SYN packets to different ports in "
              "a short time. A SYN is the first step of a TCP connection; repeated attempts "
              "across ports are a common way to discover exposed services."),

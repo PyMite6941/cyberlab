@@ -72,7 +72,19 @@ register(NetHttpCreds(
     ],
     tools=["Wireshark", "tshark"],
     vulnerability="Cleartext credentials sniffed from HTTP",
+    root_cause=("The login request used HTTP without transport encryption, so the form "
+                "contents were readable by anyone able to observe that network path."),
+    software_lesson=("This exercise shows that protecting a server is not enough if data "
+                     "is exposed while travelling to it. Use correctly configured HTTPS "
+                     "for sensitive exchanges, and remember that encryption in transit "
+                     "does not fix authorization or application bugs."),
     wiki="https://en.wikipedia.org/wiki/Sniffing_attack",
+    research=[
+        ("OWASP: transport layer protection",
+         "https://cheatsheetseries.owasp.org/cheatsheets/Transport_Layer_Protection_Cheat_Sheet.html"),
+        ("MDN: HTTPS",
+         "https://developer.mozilla.org/en-US/docs/Glossary/HTTPS"),
+    ],
     learned=("You recovered a password because HTTP sent the login form as readable "
              "text. A packet capture records those bytes exactly; anyone able to observe "
              "the network path could read the credentials."),

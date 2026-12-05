@@ -5,10 +5,10 @@ register(). To add one: copy an existing file, change the fields, setup()
 and (if the answer isn't a flag) check(), and import it at the bottom here.
 
 Every challenge also carries its debrief: what the student just did, why it
-matters outside the lab, the commands worth keeping, and how to defend against
-it. `cyberlab submit` prints it on a correct answer, `cyberlab learn <id>`
-shows it again, and `cyberlab learn` (no id) collects every solved one into
-an HTML page. A challenge without one fails the tests.
+matters outside the lab, the commands worth keeping, ways to research the topic,
+and how to defend against it. `cyberlab submit` prints it on a correct answer,
+`cyberlab learn <id>` shows it again, and `cyberlab learn` (no id) collects
+every solved one into an HTML page. A challenge without one fails the tests.
 """
 
 from __future__ import annotations
@@ -30,7 +30,10 @@ class Challenge:
     tools: List[str] = field(default_factory=list)  # suggested real tools
     # The debrief (see the module docstring).
     vulnerability: str = ""                          # the weakness, by its usual name
+    root_cause: str = ""                              # why it was vulnerable or possible
+    software_lesson: str = ""                         # the transferable design lesson
     wiki: str = ""                                   # Wikipedia article about it
+    research: List[Tuple[str, str]] = field(default_factory=list)  # label, vetted reference URL
     learned: str = ""                                # what you just did
     real_world: str = ""                             # why it matters
     defend: List[str] = field(default_factory=list)  # how to prevent or detect it

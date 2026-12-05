@@ -5,7 +5,7 @@
 Each solved challenge shows the vulnerability by name with a link to its
 Wikipedia article, then the same debrief `cyberlab learn <id>` prints. Unsolved
 challenges are listed by title only, so the page doesn't give answers away.
-The page is a plain file with no scripts; only the Wikipedia links need internet.
+The page is a plain file with no scripts; external research links need internet.
 """
 
 from __future__ import annotations
@@ -52,7 +52,17 @@ def _article(ws: Workspace, c: Challenge) -> str:
            f'<a href="{_e(c.wiki)}" target="_blank" rel="noopener">'
            f"Read about it on Wikipedia</a></p>",
            f"<h3>What you did</h3><p>{_e(c.learned)}</p>",
+           f"<h3>Why this was possible</h3><p>{_e(c.root_cause)}</p>",
+           f"<h3>What this exercise shows about apps and systems</h3>"
+           f"<p>{_e(c.software_lesson)}</p>",
            f"<h3>Why it matters in practice</h3><p>{_e(c.real_world)}</p>"]
+    if c.research:
+        out.append("<h3>Research more</h3><ul>")
+        out.extend(
+            f'<li><a href="{_e(url)}" target="_blank" rel="noopener">{_e(label)}</a></li>'
+            for label, url in c.research
+        )
+        out.append("</ul>")
     snippets = c.snippets(ws)
     if snippets:
         out.append("<h3>Commands to try</h3>")

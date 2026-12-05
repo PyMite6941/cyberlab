@@ -46,7 +46,20 @@ register(WebSqli(
     ],
     tools=["Firefox", "curl", "sqlmap"],
     vulnerability="SQL injection",
+    root_cause=("The application joined user input directly into SQL text instead of "
+                "sending it separately as a parameter. The database therefore parsed "
+                "part of the user's value as query syntax."),
+    software_lesson=("This exercise shows why programs must keep code and data separate. "
+                     "A form field is untrusted even when it looks ordinary; every database "
+                     "query should bind values as parameters rather than build executable "
+                     "query text from user input."),
     wiki="https://en.wikipedia.org/wiki/SQL_injection",
+    research=[
+        ("PortSwigger: SQL injection concepts and examples",
+         "https://portswigger.net/web-security/sql-injection"),
+        ("OWASP: SQL injection prevention",
+         "https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html"),
+    ],
     learned=("The login built its SQL by pasting your input between quotes. Your own quote "
              "closed the string, so the rest of what you typed ran as SQL: the query became "
              "WHERE username = 'admin' --' AND password = '...', and everything after -- "

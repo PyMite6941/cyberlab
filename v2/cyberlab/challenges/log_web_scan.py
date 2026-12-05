@@ -85,7 +85,21 @@ register(LogWebScan(
     ],
     tools=["grep", "awk"],
     vulnerability="Sensitive files left on a web server, hidden only by an unlinked path",
+    root_cause=("The synthetic server has a sensitive backup at a public path and does "
+                "not require authorization to retrieve it. The scanner can discover it "
+                "because web servers answer requests for existing paths even when no page "
+                "links to them."),
+    software_lesson=("This exercise shows that access logs can distinguish broad probing "
+                     "from a path that actually returned content. It also shows why "
+                     "deployment hygiene and access control matter: obscurity is not a "
+                     "security boundary."),
     wiki="https://en.wikipedia.org/wiki/Security_through_obscurity",
+    research=[
+        ("MITRE ATT&CK: active scanning",
+         "https://attack.mitre.org/techniques/T1595/"),
+        ("CWE-552: files or directories accessible to external parties",
+         "https://cwe.mitre.org/data/definitions/552.html"),
+    ],
     learned=("You picked one noisy client out of an access log, filtered its requests by "
              "HTTP status, and found the single path that returned 200 among a flood of "
              "404s — the hidden resource the scan actually uncovered."),

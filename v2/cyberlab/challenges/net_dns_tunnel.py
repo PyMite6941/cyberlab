@@ -82,7 +82,21 @@ register(NetDnsTunnel(
     ],
     tools=["Wireshark", "tshark"],
     vulnerability="DNS tunneling (data exfiltration over DNS)",
+    root_cause=("The simulated host can send attacker-controlled query names through "
+                "DNS, a protocol often permitted for normal name resolution. Long, "
+                "repeated labels provide a possible channel for encoded data; the "
+                "pattern is an indicator to investigate, not proof on its own."),
+    software_lesson=("This exercise shows that a protocol allowed for legitimate work "
+                     "can be repurposed as a covert channel. Applications and networks "
+                     "need controlled egress, useful telemetry, and investigation that "
+                     "combines multiple indicators rather than trusting one alert."),
     wiki="https://en.wikipedia.org/wiki/Tunneling_protocol",
+    research=[
+        ("MITRE ATT&CK: application layer protocol - DNS",
+         "https://attack.mitre.org/techniques/T1071/004/"),
+        ("MITRE ATT&CK: exfiltration over alternative protocol",
+         "https://attack.mitre.org/techniques/T1048/"),
+    ],
     learned=("You spotted DNS queries carrying long, random-looking labels beneath one "
              "domain. Repeated high-entropy names and unusual record types can indicate "
              "data being encoded into DNS lookups, rather than ordinary name resolution."),

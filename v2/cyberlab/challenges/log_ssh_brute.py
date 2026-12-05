@@ -73,7 +73,20 @@ register(LogSshBrute(
     ],
     tools=["grep", "awk", "sort"],
     vulnerability="SSH password guessing (brute force) with no lockout",
+    root_cause=("The synthetic scenario permits repeated password attempts and includes a "
+                "guessable account password; one source eventually succeeds. The log is "
+                "evidence of the scenario, not proof about a real server."),
+    software_lesson=("This exercise shows how event records can reveal a sequence that "
+                     "one line alone would miss: repeated failures followed by a success. "
+                     "Authentication systems need layered protections, and incident "
+                     "analysis should correlate source, account, time, and later activity."),
     wiki="https://en.wikipedia.org/wiki/Brute-force_attack",
+    research=[
+        ("MITRE ATT&CK: brute force",
+         "https://attack.mitre.org/techniques/T1110/"),
+        ("OpenSSH: sshd authentication configuration",
+         "https://man.openbsd.org/sshd_config"),
+    ],
     learned=("You separated failed from successful SSH logins and ranked failures by "
              "source address to find one host that guessed passwords repeatedly and then "
              "succeeded — the signature of a brute-force attack in auth.log."),

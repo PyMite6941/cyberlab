@@ -52,7 +52,20 @@ register(WebSession(
     ],
     tools=["curl", "Python"],
     vulnerability="Unverified JWT signature (forged session claims)",
+    root_cause=("The endpoint trusted a role claim from a client-held token without "
+                "verifying the token's signature. Base64url encoding makes claims readable "
+                "and editable; it does not prove who issued them."),
+    software_lesson=("This exercise shows that client-controlled state is untrusted, even "
+                     "when it is packaged as a token. Verify signatures and required claims "
+                     "with a maintained library, and make authorization decisions on the "
+                     "server using verified identity and policy."),
     wiki="https://en.wikipedia.org/wiki/JSON_Web_Token",
+    research=[
+        ("PortSwigger: JWT attacks",
+         "https://portswigger.net/web-security/jwt"),
+        ("RFC 8725: JSON Web Token best current practices",
+         "https://www.rfc-editor.org/rfc/rfc8725"),
+    ],
     learned=("You changed the role claim in a JWT and the vulnerable endpoint treated it "
              "as an administrator session because it never verified the signature."),
     real_world=("If an application trusts unsigned or incorrectly verified session claims, "

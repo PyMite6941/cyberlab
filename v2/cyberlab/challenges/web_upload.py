@@ -83,7 +83,21 @@ register(WebUpload(
     ],
     tools=["curl"],
     vulnerability="Unrestricted file upload leading to stored XSS",
+    root_cause=("The upload handler trusted the supplied filename extension and MIME type, "
+                "both of which a client can choose, then made the file publicly reachable "
+                "and rendered it in the site's origin."),
+    software_lesson=("This exercise shows that uploaded files are untrusted input, not safe "
+                     "content just because a browser labels them as an image. Validate "
+                     "server-side, generate safe names, restrict allowed content, and store "
+                     "or serve files in a way that cannot execute in the application's "
+                     "trusted origin."),
     wiki="https://en.wikipedia.org/wiki/Cross-site_scripting#Persistent_(or_stored)",
+    research=[
+        ("PortSwigger: file upload vulnerabilities",
+         "https://portswigger.net/web-security/file-upload"),
+        ("OWASP: file upload security",
+         "https://cheatsheetseries.owasp.org/cheatsheets/File_Upload_Cheat_Sheet.html"),
+    ],
     learned=("You uploaded harmless HTML using a double extension and a spoofed image MIME "
              "type. The vulnerable endpoint made it public and served it inline from the "
              "site's origin."),

@@ -46,7 +46,15 @@ def _find(challenge_id: str) -> Optional[Challenge]:
 def _print_debrief(ws: Workspace, challenge: Challenge) -> None:
     print(f"\nThe vulnerability\n  {challenge.vulnerability}\n  Read more: {challenge.wiki}")
     print(f"\nWhat you learned\n{_wrap(challenge.learned)}")
+    print(f"\nWhy this was possible\n{_wrap(challenge.root_cause)}")
+    print(f"\nWhat this exercise shows about apps and systems\n"
+          f"{_wrap(challenge.software_lesson)}")
     print(f"\nWhy it matters in practice\n{_wrap(challenge.real_world)}")
+
+    if challenge.research:
+        print("\nResearch more")
+        for label, url in challenge.research:
+            print(f"  - {label}\n    {url}")
 
     if challenge.ap_unit and challenge.ap_topic:
         skills = ", ".join(challenge.ap_skill) or "Not specified"

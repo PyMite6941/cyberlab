@@ -435,7 +435,11 @@ class TestCli(TempHome):
         self.assertIn("The vulnerability", result.stdout)
         self.assertIn("https://en.wikipedia.org/wiki/SQL_injection", result.stdout)
         self.assertIn("What you learned", result.stdout)
+        self.assertIn("Why this was possible", result.stdout)
+        self.assertIn("What this exercise shows about apps and systems", result.stdout)
         self.assertIn("Why it matters in practice", result.stdout)
+        self.assertIn("Research more", result.stdout)
+        self.assertIn("https://portswigger.net/web-security/sql-injection", result.stdout)
         self.assertIn("Try these commands", result.stdout)
         self.assertIn("How to defend", result.stdout)
         self.assertFalse(Workspace(self.home).state["targets"])
@@ -453,6 +457,12 @@ class TestCli(TempHome):
         text = page.read_text(encoding="utf-8")
         self.assertIn("Vulnerability:</strong> SQL injection", text)
         self.assertIn('href="https://en.wikipedia.org/wiki/SQL_injection"', text)
+        self.assertIn("Why this was possible", text)
+        self.assertIn("The application joined user input directly into SQL text", text)
+        self.assertIn("What this exercise shows about apps and systems", text)
+        self.assertIn(REGISTRY["web-sqli"].software_lesson, text)
+        self.assertIn("Research more", text)
+        self.assertIn('href="https://portswigger.net/web-security/sql-injection"', text)
         self.assertIn("How to defend", text)
         # Unsolved challenges appear by title only, without the vulnerability name.
         self.assertIn("web-xss", text)
@@ -562,7 +572,13 @@ class TestChallengeDebriefs(TempHome):
         for challenge in REGISTRY.values():
             with self.subTest(challenge=challenge.id):
                 self.assertTrue(challenge.vulnerability.strip())
+                self.assertTrue(challenge.root_cause.strip())
+                self.assertTrue(challenge.software_lesson.strip())
                 self.assertTrue(challenge.wiki.startswith("https://en.wikipedia.org/wiki/"))
+                self.assertGreaterEqual(len(challenge.research), 2)
+                for label, url in challenge.research:
+                    self.assertTrue(label.strip())
+                    self.assertTrue(url.startswith("https://"), url)
                 self.assertTrue(challenge.learned.strip())
                 self.assertTrue(challenge.real_world.strip())
                 self.assertTrue(challenge.defend)

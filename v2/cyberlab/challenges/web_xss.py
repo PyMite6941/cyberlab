@@ -65,7 +65,20 @@ register(WebXss(
     ],
     tools=["Firefox", "curl"],
     vulnerability="Reflected cross-site scripting (XSS)",
+    root_cause=("The server copied untrusted search text into an HTML response without "
+                "encoding it for that output context. The browser interpreted the supplied "
+                "markup as part of the trusted page."),
+    software_lesson=("This exercise shows that data can change meaning as it crosses "
+                     "between components. Applications must encode untrusted output for "
+                     "its exact HTML, attribute, URL, or script context; input filtering "
+                     "alone is not a reliable substitute."),
     wiki="https://en.wikipedia.org/wiki/Cross-site_scripting#Non-persistent_(reflected)",
+    research=[
+        ("PortSwigger: cross-site scripting",
+         "https://portswigger.net/web-security/cross-site-scripting"),
+        ("OWASP: XSS prevention",
+         "https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html"),
+    ],
     learned=("The page put your search term into its HTML without escaping it, so the "
              "browser couldn't tell your markup from the site's own. Your <script> ran as "
              "part of the Northwind site. It's called reflected XSS because the payload "
