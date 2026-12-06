@@ -23,6 +23,11 @@ if [ "$(id -u)" -eq 0 ]; then
     exit 1
 fi
 
+if [ "$SKIP_TOOLS" -eq 0 ] && [ ! -f "$HERE/tools/install.sh" ]; then
+    echo "No tools pack in this bundle; installing cyberlab only."
+    SKIP_TOOLS=1
+fi
+
 if [ "$SKIP_TOOLS" -eq 0 ]; then
     echo "== 1/2  Security tools (offline, needs sudo) =="
     sudo bash "$HERE/tools/install.sh"
@@ -33,7 +38,35 @@ echo "== 2/2  cyberlab =="
 # A stable copy, so deleting this unpacked folder later doesn't break cyberlab.
 # (Progress lives separately, in ~/cyberlab, and is kept.)
 DEST="${XDG_DATA_HOME:-$HOME/.local/share}/cyberlab-app"
-rm -rf "$DEST"
-mkdir -p "$(dirname "$DEST")"
-cp -R "$HERE/cyberlab" "$DEST"
+PARENT="$(dirname "$DEST")"
+mkdir -p "$PARENT"
+if [ -L "$DEST" ] || { [ -e "$DEST" ] && [ ! -d "$DEST" ]; }; then
+    echo "Refusing to replace a non-directory or symbolic link at $DEST." >&2
+    exit 1
+fi
+STAGE="$(mktemp -d "$PARENT/.cyberlab-app.XXXXXX")"
+trap 'rm -rf "$STAGE"' EXIT
+cp -R "$HERE/cyberlab/." "$STAGE/"
+
+BACKUP=""
+if [ -d "$DEST" ]; then
+    BACKUP="${DEST}.previous"
+    if [ -e "$BACKUP" ] || [ -L "$BACKUP" ]; then
+        echo "Refusing to overwrite existing backup at $BACKUP." >&2
+        exit 1
+    fi
+    mv "$DEST" "$BACKUP"
+fi
+if ! mv "$STAGE" "$DEST"; then
+    if [ -n "$BACKUP" ]; then
+        mv "$BACKUP" "$DEST"
+    fi
+    echo "Could not install Cyberlab at $DEST." >&2
+    exit 1
+fi
+STAGE=""
+trap - EXIT
 sh "$DEST/setup.sh"
+if [ -n "$BACKUP" ]; then
+    echo "Previous application copy preserved at $BACKUP"
+fi

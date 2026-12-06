@@ -1,8 +1,10 @@
 # Builds, for Linux Mint 22.x (Ubuntu 24.04 "noble", amd64):
 #   cyberlab-tools-noble-amd64.tar.gz  the offline tools pack (v2/tools-pack)
-#   cyberlab-class-noble-amd64.tar.gz  cyberlab v2 + the tools pack, one installer
+#   cyberlab-class-noble-amd64.{zip,tar.gz}  cyberlab v2 + the tools pack, one installer
+#   cyberlab-app-noble-amd64.{zip,tar.gz}    cyberlab v2 alone (no tools pack)
+#   SHA256SUMS                               checksums for all of the above
 # Download them from the run's Artifacts. Pushing a tag like v2.0.0 also
-# publishes both as a GitHub Release.
+# publishes all of them as a GitHub Release.
 name: tools-pack
 
 on:
@@ -15,8 +17,10 @@ on:
       - "v2/README.md"
       - "v2/DESIGN.md"
       - "v2/setup.sh"
+      - "v2/tests/**"
       - "v2/tools-pack/**"
       - "v2/bundle/**"
+      - "README.md"
       - ".github/workflows/tools-pack.yml"
 
 jobs:
@@ -27,6 +31,10 @@ jobs:
     container: ubuntu:24.04
     steps:
       - uses: actions/checkout@v4
+      - name: Install Python for bundle tests and ZIP packaging
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends python3 unzip
       - name: Build tools pack
         run: bash v2/tools-pack/build.sh out
       # install.sh reads only the pack (no internet sources), so this checks
@@ -39,14 +47,35 @@ jobs:
           tshark --version | head -1
       - name: Build class bundle
         run: bash v2/bundle/build.sh out/cyberlab-tools-noble-amd64 out
-      - name: Check the class bundle installs cyberlab
+      - name: Test and install from the ZIP bundle
         run: |
-          apt-get install -y --no-install-recommends python3 >/dev/null
           useradd -m student
-          tar xzf out/cyberlab-class-noble-amd64.tar.gz -C /home/student
+          unzip -q out/cyberlab-class-noble-amd64.zip -d /home/student
           chown -R student /home/student
+          su student -c 'cd ~/cyberlab-class-noble-amd64 && ./test.sh'
           su student -c 'cd ~/cyberlab-class-noble-amd64 && ./install.sh --skip-tools'
           su student -c '~/.local/bin/cyberlab --version && ~/.local/bin/cyberlab list'
+          unzip -t out/cyberlab-class-noble-amd64.zip >/dev/null
+          tar -tzf out/cyberlab-class-noble-amd64.tar.gz >/dev/null
+      - name: Build app-only bundle
+        run: bash v2/bundle/build-app-only.sh out
+      - name: Test and install from the app-only ZIP
+        run: |
+          useradd -m appstudent
+          unzip -q out/cyberlab-app-noble-amd64.zip -d /home/appstudent
+          chown -R appstudent /home/appstudent
+          su appstudent -c 'cd ~/cyberlab-app-noble-amd64 && ./test.sh'
+          su appstudent -c 'cd ~/cyberlab-app-noble-amd64 && ./install.sh'
+          su appstudent -c '~/.local/bin/cyberlab --version && ~/.local/bin/cyberlab list'
+          tar -tzf out/cyberlab-app-noble-amd64.tar.gz >/dev/null
+      - name: Create checksums
+        run: |
+          cd out
+          sha256sum cyberlab-class-noble-amd64.zip cyberlab-class-noble-amd64.tar.gz \
+            cyberlab-app-noble-amd64.zip cyberlab-app-noble-amd64.tar.gz \
+            cyberlab-tools-noble-amd64.tar.gz \
+            > SHA256SUMS
+          sha256sum -c SHA256SUMS
       - uses: actions/upload-artifact@v4
         with:
           name: cyberlab-tools-noble-amd64
@@ -56,6 +85,23 @@ jobs:
         with:
           name: cyberlab-class-noble-amd64
           path: out/cyberlab-class-noble-amd64.tar.gz
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cyberlab-class-noble-amd64-zip
+          path: out/cyberlab-class-noble-amd64.zip
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cyberlab-app-noble-amd64
+          path: |
+            out/cyberlab-app-noble-amd64.zip
+            out/cyberlab-app-noble-amd64.tar.gz
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cyberlab-download-checksums
+          path: out/SHA256SUMS
           if-no-files-found: error
 
   release:
@@ -75,23 +121,39 @@ jobs:
           TAG: ${{ github.ref_name }}
         run: |
           cat > notes.md <<'NOTES'
-          Offline bundle for the cyber class, for **Linux Mint 22.x** (Ubuntu 24.04 "noble", amd64). No internet needed.
+          Offline bundle for the cyber class, for **Linux Mint 22.x** (Ubuntu 24.04 "noble", amd64). No internet needed after downloading. The project is public; do not put student data, credentials, or personal files in the download bundle.
 
-          **`cyberlab-class-noble-amd64.tar.gz`** has everything: the cyberlab practice range and the security tools (nmap, tshark, Wireshark, hydra, sqlmap, John the Ripper, nikto, gobuster, curl, netcat).
+          **Recommended: `cyberlab-class-noble-amd64.zip`** includes the practice range, offline tools, licenses, documentation, and a standard-library test suite. Verify `SHA256SUMS`, extract it, and run `./test.sh` as your normal user before installing:
+          ```bash
+          sha256sum -c --ignore-missing SHA256SUMS
+          unzip cyberlab-class-noble-amd64.zip
+          cd cyberlab-class-noble-amd64
+          ./test.sh
+          ./install.sh
+          ```
+          The installer asks for sudo only to install the offline tools. To install Cyberlab alone, use `./install.sh --skip-tools`.
 
-          Copy it into the VM (shared folder or USB), then as your normal user:
+          The equivalent **`cyberlab-class-noble-amd64.tar.gz`** is also available:
           ```bash
           tar xzf cyberlab-class-noble-amd64.tar.gz
           cd cyberlab-class-noble-amd64
-          ./install.sh        # asks for your sudo password once, for the tools
+          ./test.sh
+          ./install.sh
           ```
-          Open a new terminal, then `cyberlab list`.
+          Open a new terminal, then run `cyberlab list`. Targets bind to `127.0.0.1`; use tools only on the supplied Cyberlab exercises and follow school policy.
 
-          `cyberlab-tools-noble-amd64.tar.gz` is the tools on their own (`sudo ./install.sh`).
+          **`cyberlab-app-noble-amd64.zip`** (or `.tar.gz`) is Cyberlab alone, without the tools pack, for machines that already have the tools. Extract it, then run `./test.sh` and `./install.sh`.
 
-          Each bundled package's license is in `tools/licenses/`.
+          `cyberlab-tools-noble-amd64.tar.gz` is the tools pack on its own (an offline apt repository of every tool plus its dependencies). See its README for installation.
+
+          Each bundled package's license is in `tools/licenses/`. Confirm downloads with the published SHA-256 checksums.
           NOTES
           PRE=""
           case "$TAG" in *-*) PRE="--prerelease" ;; esac
-          gh release create "$TAG" dist/*.tar.gz --repo "$GITHUB_REPOSITORY" \
+          ASSETS="dist/cyberlab-class-noble-amd64.zip dist/cyberlab-class-noble-amd64.tar.gz
+            dist/cyberlab-app-noble-amd64.zip dist/cyberlab-app-noble-amd64.tar.gz
+            dist/cyberlab-tools-noble-amd64.tar.gz dist/SHA256SUMS"
+          for f in $ASSETS; do [ -f "$f" ] || { echo "Missing release asset: $f" >&2; exit 1; }; done
+          (cd dist && sha256sum -c SHA256SUMS)
+          gh release create "$TAG" $ASSETS --repo "$GITHUB_REPOSITORY" \
             --title "cyberlab $TAG" --notes-file notes.md $PRE

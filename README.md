@@ -33,6 +33,35 @@ To install the optional tools pack on the class machines, use the bundled
 offline archive and its installer. Read [v2/tools-pack/README.md](v2/tools-pack/README.md)
 and follow school IT policy before installing or using security tools.
 
+## Download a ready-to-test class bundle
+
+The [GitHub Releases page](https://github.com/PyMite6941/cyberlab/releases)
+provides ZIP bundles for Linux Mint 22.x / Ubuntu 24.04 amd64. The class bundle contains
+Cyberlab, the offline tools pack, package licenses, documentation, and tests.
+After downloading the ZIP and `SHA256SUMS`, verify and test it before installing:
+
+```sh
+sha256sum -c --ignore-missing SHA256SUMS
+unzip cyberlab-class-noble-amd64.zip
+cd cyberlab-class-noble-amd64
+./test.sh
+./install.sh
+```
+
+The test runner uses Python 3 and local test fixtures; it does not install
+packages. The install step requires administrator approval only if installing
+the optional tools pack. `./install.sh --skip-tools` installs Cyberlab without
+those tools. The bundle is intended for the documented Linux environment, not
+Windows. Targets bind to `127.0.0.1`; only use the tools with Cyberlab's own
+exercises and follow school IT policy. The ignored teacher guide and local
+working files are not included in public downloads.
+
+Each release also has `cyberlab-app-noble-amd64.zip` (Cyberlab alone, for
+machines that already have the tools; its `./install.sh` skips the tools step)
+and `cyberlab-tools-noble-amd64.tar.gz` (the offline tools pack on its own).
+`SHA256SUMS` covers every file, so `--ignore-missing` checks just the ones you
+downloaded.
+
 ## Challenges and progress
 
 | ID | Track | Level | Practice |
