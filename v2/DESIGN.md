@@ -28,6 +28,8 @@ and/or writes files into `~/cyberlab/<id>/`. Students attack with real tools,
 then `cyberlab submit <id> <answer>` runs `check()`. Correct submissions and
 `cyberlab learn <id>` show the same practical debrief: what happened, why it
 matters, commands scoped to the lab, and how to defend against it.
+Optional `after_lesson` prompts provide a next step for reflection or practice
+in both the terminal debrief and the solved-challenge learning page.
 
 ```
 cyberlab/
@@ -52,6 +54,11 @@ tools-pack/       offline apt bundle of nmap, tshark, sqlmap, hydra ...
 5. **Done:** `cyberlab report` for the teacher (text or JSON, `-o FILE`).
 6. **In progress:** challenges expose AP Cybersecurity unit, topic and skill
    metadata for `cyberlab learn` and classroom alignment.
+7. **Done:** a PHP security-postmortem lesson on the October 2026 PHP core
+   advisories (CVE-2026-109618 and CVE-2026-109619). It requires PHP CLI
+   for a harmless request-lifecycle demo bound only to `127.0.0.1`, but will
+   not run a vulnerable PHP build, exploit payload, or network-facing PHP
+   server. See `php-lesson/README.md` for the lesson outline and setup.
 
 ## Extending the network track
 

@@ -39,12 +39,16 @@ class DictHydra(Challenge):
         wl = ws.path("dict-hydra", "wordlist.txt")
         wl.write_text("\n".join(wordlists.password_candidates(ws, "dict-hydra")) + "\n",
                       encoding="utf-8")
+        log = shlex.quote(str(ws.home / "logs" / "httpauth.log"))
         return (
             f"Target: http://127.0.0.1:{port}/login\n"
             f"Wordlist: {wl}\n"
+            f"Server log: {ws.home / 'logs' / 'httpauth.log'}\n"
             "The username is admin. Run Hydra against the login form, then submit the "
             "password it finds:\n"
-            f"  {self._hydra(ws, port)}"
+            f"  {self._hydra(ws, port)}\n"
+            "After the audit, count the requests recorded by the server:\n"
+            f"  grep -c 'POST /login' {log}"
         )
 
     def check(self, ws: Workspace, answer: str) -> bool:

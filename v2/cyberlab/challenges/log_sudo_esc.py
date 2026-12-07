@@ -40,7 +40,11 @@ class LogSudoEsc(Challenge):
                              f"session opened for user root by {culprit}(uid=0)"))
         path = ws.path("log-sudo-esc", "auth.log")
         logs.write_log(path, lines)
+        log = shlex.quote(str(path))
         return (f"Log: {path}\n"
+                "Try these grep commands to inspect sudo activity and root-shell events:\n"
+                f"  grep -n 'sudo:' {log}\n"
+                f"  grep -n 'COMMAND=/bin/bash' {log}\n"
                 "Admins alice and dsingh use sudo routinely. Someone else used sudo to open "
                 "a root shell. Submit that user's username.")
 

@@ -1,9 +1,10 @@
 # cyberlab
 
-An offline cyber range for classroom practice. The current standard is the v2
-challenge-based range in `v2/`; the old `src` cyberterminal is no longer used.
-Challenges run deliberately vulnerable targets on `127.0.0.1`, use per-workspace
-flags, and save progress under `~/cyberlab` (or `CYBERLAB_HOME`).
+An offline cyber range for classroom learning, self-study, and security
+practitioner development. The current standard is the v2 challenge-based range
+in `v2/`; the old `src` cyberterminal is no longer used. Challenges use local
+targets on `127.0.0.1` or synthetic evidence, then follow hands-on work with
+plain-language explanations, defensive guidance, and research links.
 
 The supported class environment is Linux Mint 22.x. The application uses
 Python 3.10+ and the standard library. The optional offline tools pack is in
@@ -27,11 +28,16 @@ cyberlab report --name "Your Name" -o ~/Desktop/report.txt
 `./install.sh` installs a per-user `cyberlab` command link; it does not install
 system packages. For a local checkout, `./cyberlab.sh list` runs the same v2
 CLI without setup. `cyberlab.bat` is a Windows launcher for the CLI, but target
-hosting is supported only in the documented Linux environment.
+hosting is supported only in the documented Linux environment. The PHP
+postmortem challenge additionally requires PHP CLI; it starts a harmless
+string-only demo bound to `127.0.0.1` and never uses an affected runtime or
+exploit.
 
 To install the optional tools pack on the class machines, use the bundled
 offline archive and its installer. Read [v2/tools-pack/README.md](v2/tools-pack/README.md)
 and follow school IT policy before installing or using security tools.
+The [v2 setup guide](v2/README.md#optional-tools-for-lessons) lists optional
+packages by exercise; ordinary log analysis uses built-in `grep`/`awk` tools.
 
 ## Download a ready-to-test class bundle
 
@@ -77,9 +83,12 @@ downloaded.
 | `dict-john` | passwords | easy | Audit weak local password hashes |
 | `dict-hydra` | passwords | medium | Audit a deliberately weak local login |
 | `web-log-forensics` | logs | easy | Cite directory-traversal evidence in a synthetic access log |
+| `php-core-lifecycle` | web | medium | Analyze a safe model of PHP core request-state lifecycle |
 
-Correct submissions show a practical debrief with lab-scoped commands and
-defenses. Use `cyberlab learn <id>` to revisit it later.
+Correct submissions show a practical debrief with lab-scoped commands,
+defenses, and after-lesson reflection activities. Use `cyberlab learn <id>` to
+revisit it later. The PHP postmortem includes progressive prompts for new
+learners, educators, practitioners, and advanced readers.
 
 Targets bind to loopback only. `cyberlab stop` stops running targets, and
 `cyberlab reset` deletes the local workspace after confirmation. Reports are

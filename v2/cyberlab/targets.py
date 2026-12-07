@@ -27,6 +27,7 @@ TARGETS = {
     "httpauth": ("cyberlab.httpauth", 8091),
     "webdirs": ("cyberlab.webdirs", 8092),
     "netscan": ("cyberlab.netscan", 9000),  # the bottom of a 100-port window
+    "phplifecycle": ("cyberlab.php_lifecycle_server", 8093),
 }
 
 

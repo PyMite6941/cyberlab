@@ -49,7 +49,10 @@ class LogWebScan(Challenge):
             lines.append(line(t, scanner, path, status, "curl/8.5.0"))
         path = ws.path("log-web-scan", "access.log")
         logs.write_log(path, lines)
+        log = shlex.quote(str(path))
         return (f"Log: {path}\n"
+                "Try this grep/awk command to list the scanner's status codes and paths:\n"
+                f"  grep curl {log} | awk '{{print $9, $7}}'\n"
                 f"A scanner ({scanner}) probed the web server for hidden paths. Almost "
                 "every request got a 404 — except one, which it found. Submit that path.")
 

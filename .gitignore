@@ -14,7 +14,7 @@ venv/
 ENV/
 
 # Build / distribution artifacts
-make_zip.py
+/make_zip.py
 build.sh
 build-app-only.sh
 build/
@@ -53,12 +53,16 @@ Thumbs.db
 todo.md
 future-todo.md
 EXPANSION.md
-TEACHING-GUIDE.md
 v2/tools-pack/out/
 v2/bundle/out/
 
 # Local-only release bundles, checksums, downloaded artifacts, and staging trees
 dist/
+v2/bundle/
 
 # Teacher slides (HTML + PPTX): kept local, not published
 v2/docs/
+TEACHING-GUIDE.md
+TEACHING-SLIDES.md
+TEACHING-GUIDE-COMMANDS.md
+*.pdf

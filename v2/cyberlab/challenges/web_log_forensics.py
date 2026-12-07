@@ -60,8 +60,11 @@ class WebLogForensics(Challenge):
     def setup(self, ws: Workspace) -> str:
         path = ws.path("web-log-forensics", "access.log")
         path.write_text("\n".join(self._lines(ws)) + "\n", encoding="utf-8")
+        log = shlex.quote(str(path))
         return (
             f"Access log: {path}\n"
+            "Try this grep command to find traversal indicators with line numbers:\n"
+            f"  grep -niE '(\\.\\./|\\.\\.%2f|%2e%2e|etc(/|%2f)passwd)' {log}\n"
             "Identify the source IP making the first directory-traversal request and "
             "cite its line number. Submit as IP:LINE, for example 198.51.100.4:12\n"
             "The log is synthetic; the request is evidence to analyze, not a live attack."

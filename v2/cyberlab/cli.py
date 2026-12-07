@@ -75,6 +75,11 @@ def _print_debrief(ws: Workspace, challenge: Challenge) -> None:
         for advice in challenge.defend:
             print(_wrap(advice, indent="  - ", rest="    "))
 
+    if challenge.after_lesson:
+        print("\nAfter the lesson")
+        for activity in challenge.after_lesson:
+            print(_wrap(activity, indent="  - ", rest="    "))
+
 
 def cmd_list(ws: Workspace, args: argparse.Namespace) -> int:
     challenges = ordered()

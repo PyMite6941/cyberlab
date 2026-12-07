@@ -444,6 +444,25 @@ class TestCli(TempHome):
         self.assertIn("How to defend", result.stdout)
         self.assertFalse(Workspace(self.home).state["targets"])
 
+    def test_php_postmortem_has_after_lesson_paths_and_sources(self):
+        result = self.cyberlab("learn", "php-core-lifecycle")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("After the lesson", result.stdout)
+        self.assertIn("Beginner:", result.stdout)
+        self.assertIn("Advanced:", result.stdout)
+        self.assertIn("https://en.wikipedia.org/wiki/Dangling_pointer", result.stdout)
+        self.assertIn("https://cwe.mitre.org/data/definitions/416.html", result.stdout)
+        self.assertIn("CVE-2026-109618", result.stdout)
+        self.assertFalse(Workspace(self.home).state["targets"])
+
+    def test_php_postmortem_learning_page_includes_follow_up_when_solved(self):
+        result = self.cyberlab("submit", "php-core-lifecycle", "REQUEST-B")
+        self.assertEqual(result.returncode, 0, result.stdout)
+        page = (self.home / "learn.html").read_text(encoding="utf-8")
+        self.assertIn("<h3>After the lesson</h3>", page)
+        self.assertIn("Portfolio:", page)
+        self.assertIn("https://github.com/php/php-src/security/advisories/", page)
+
     def test_learn_page_shows_solved_challenges_and_hides_unsolved_answers(self):
         page = self.home / "learn.html"
         empty = self.cyberlab("learn", "--no-open")
@@ -615,6 +634,135 @@ class TestChallengeDebriefs(TempHome):
         self.assertEqual(hits[0], int(line))
         # Hints don't give the line away either.
         self.assertFalse(any(f"line {line}" in h for h in challenge.hints))
+
+    def test_log_challenges_start_with_grep_commands_for_their_generated_files(self):
+        ws = Workspace(self.home)
+        expected_logs = {
+            "web-log-forensics": self.home / "web-log-forensics" / "access.log",
+            "log-ssh-brute": self.home / "log-ssh-brute" / "auth.log",
+            "log-web-scan": self.home / "log-web-scan" / "access.log",
+            "log-sudo-esc": self.home / "log-sudo-esc" / "auth.log",
+        }
+        for challenge_id, log_path in expected_logs.items():
+            with self.subTest(challenge=challenge_id):
+                details = REGISTRY[challenge_id].setup(ws)
+                self.assertIn("grep", details)
+                self.assertIn(str(log_path), details)
+
+
+class TestPHPPostmortem(TempHome):
+    def setUp(self) -> None:
+        super().setUp()
+        self.ws = Workspace(self.home)
+        self.challenge = REGISTRY["php-core-lifecycle"]
+
+    def test_setup_requires_php_cli_without_creating_a_target(self):
+        with mock.patch(
+            "cyberlab.challenges.php_core_lifecycle.shutil.which",
+            return_value=None,
+        ):
+            with self.assertRaisesRegex(RuntimeError, "PHP CLI is required"):
+                self.challenge.setup(self.ws)
+
+        self.assertFalse((self.home / "php-core-lifecycle").exists())
+        self.assertFalse(self.ws.state["targets"])
+
+    def test_setup_starts_loopback_site_and_copies_the_router(self):
+        with mock.patch(
+            "cyberlab.challenges.php_core_lifecycle.shutil.which",
+            return_value="php",
+        ), mock.patch(
+            "cyberlab.challenges.php_core_lifecycle.targets.start",
+            return_value=8093,
+        ) as start:
+            details = self.challenge.setup(self.ws)
+
+        start.assert_called_once_with(self.ws, "phplifecycle")
+        self.assertIn("Target: http://127.0.0.1:8093/", details)
+        self.assertIn("does not reproduce a CVE", details)
+        copied = self.home / "php-core-lifecycle" / "lifecycle_demo.php"
+        self.assertEqual(
+            copied.read_text(encoding="utf-8"),
+            (V2 / "php-lesson" / "lifecycle_demo.php").read_text(encoding="utf-8"),
+        )
+        self.assertFalse(self.ws.state["targets"])
+
+    def test_setup_reports_server_start_errors(self):
+        with mock.patch(
+            "cyberlab.challenges.php_core_lifecycle.shutil.which",
+            return_value="php",
+        ), mock.patch(
+            "cyberlab.challenges.php_core_lifecycle.targets.start",
+            side_effect=RuntimeError("server failed"),
+        ):
+            with self.assertRaisesRegex(RuntimeError, "server failed"):
+                self.challenge.setup(self.ws)
+
+    def test_php_server_command_is_loopback_only_and_uses_no_php_ini(self):
+        from cyberlab import php_lifecycle_server
+
+        router = self.ws.path("php-core-lifecycle", "lifecycle_demo.php")
+        router.write_text("<?php\n", encoding="utf-8")
+        server = mock.Mock()
+        server.poll.return_value = 0
+        server.wait.return_value = 0
+        with mock.patch(
+            "cyberlab.php_lifecycle_server.shutil.which",
+            return_value="/usr/bin/php",
+        ), mock.patch(
+            "cyberlab.php_lifecycle_server.subprocess.Popen",
+            return_value=server,
+        ) as popen, mock.patch("cyberlab.php_lifecycle_server.signal.signal"):
+            self.assertEqual(php_lifecycle_server._serve(8093, self.home), 0)
+
+        command = popen.call_args.args[0]
+        self.assertEqual(command[0], "/usr/bin/php")
+        self.assertIn("-n", command)
+        self.assertIn("allow_url_fopen=0", command)
+        self.assertEqual(command[command.index("-S") + 1], "127.0.0.1:8093")
+        self.assertEqual(popen.call_args.kwargs["stdin"], subprocess.DEVNULL)
+
+    def test_answer_accepts_the_later_conceptual_request(self):
+        self.assertTrue(self.challenge.check(self.ws, "REQUEST-B"))
+        self.assertTrue(self.challenge.check(self.ws, "second request"))
+        self.assertFalse(self.challenge.check(self.ws, "REQUEST-A"))
+
+    def test_snippets_use_the_current_loopback_port_and_scenarios(self):
+        with mock.patch(
+            "cyberlab.challenges.php_core_lifecycle.targets.port_of",
+            return_value=8093,
+        ):
+            snippets = self.challenge.snippets(self.ws)
+        commands = [command for _, command in snippets]
+        self.assertIn("curl -s http://127.0.0.1:8093/scenario/unreset", commands)
+        self.assertIn("curl -s http://127.0.0.1:8093/scenario/fixed", commands)
+
+    @unittest.skipUnless(
+        shutil.which("php") and Path("/proc/self").exists(),
+        "requires PHP CLI and Linux /proc",
+    )
+    def test_php_site_compares_scenarios_and_stops_cleanly(self):
+        self.addCleanup(targets.stop_all, self.ws)
+        details = self.challenge.setup(self.ws)
+        match = re.search(r"http://127\.0\.0\.1:(\d+)/", details)
+        self.assertIsNotNone(match)
+        port = int(match.group(1))
+
+        status, home = get_path(port, "/")
+        self.assertEqual(status, 200)
+        self.assertIn("/scenario/unreset", home)
+        status, unreset = get_path(port, "/scenario/unreset")
+        self.assertEqual(status, 200)
+        self.assertIn("Request B observes leftover state: yes", unreset)
+        status, fixed = get_path(port, "/scenario/fixed")
+        self.assertEqual(status, 200)
+        self.assertIn("Request B observes leftover state: no", fixed)
+
+        self.assertEqual(targets.stop_all(self.ws), ["phplifecycle"])
+        deadline = time.monotonic() + 5
+        while accepting(port) and time.monotonic() < deadline:
+            time.sleep(0.05)
+        self.assertFalse(accepting(port), "PHP loopback server survived cyberlab stop")
 
 
 import struct  # noqa: E402
@@ -905,6 +1053,8 @@ class TestDictHydra(TempHome):
         self.assertEqual(args[args.index("-P") + 1], str(ws.path("dict-hydra", "wordlist.txt")))
         self.assertEqual(args[module_index + 1], form)
         self.assertEqual(module_index + 2, len(args))
+        self.assertIn("grep -c 'POST /login'", details)
+        self.assertIn(str(ws.home / "logs" / "httpauth.log"), details)
 
     def test_check_accepts_correct_and_rejects_wrong(self):
         ws = Workspace(self.home)

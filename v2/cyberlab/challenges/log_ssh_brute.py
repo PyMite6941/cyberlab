@@ -42,7 +42,12 @@ class LogSshBrute(Challenge):
                          f"Accepted password for root from {attacker} port {rng.randint(40000, 60000)} ssh2"))
         path = ws.path("log-ssh-brute", "auth.log")
         logs.write_log(path, lines)
+        log = shlex.quote(str(path))
         return (f"Log: {path}\n"
+                "Try these grep commands to compare failed and successful logins:\n"
+                f"  grep -n 'Failed password' {log}\n"
+                f"  grep 'Failed password' {log} | grep -oE 'from [0-9.]+' | sort | uniq -c | sort -rn | head\n"
+                f"  grep -n 'Accepted password' {log}\n"
                 "An attacker guessed an SSH password by trying over and over. "
                 "Submit the IP address they came from.")
 

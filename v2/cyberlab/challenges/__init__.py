@@ -37,6 +37,7 @@ class Challenge:
     learned: str = ""                                # what you just did
     real_world: str = ""                             # why it matters
     defend: List[str] = field(default_factory=list)  # how to prevent or detect it
+    after_lesson: List[str] = field(default_factory=list)  # follow-up reflection or practice
     ap_unit: str = ""
     ap_topic: str = ""
     ap_skill: List[str] = field(default_factory=list)
@@ -91,3 +92,4 @@ from cyberlab.challenges import web_idor  # noqa: E402,F401
 from cyberlab.challenges import web_log_forensics  # noqa: E402,F401
 from cyberlab.challenges import web_session  # noqa: E402,F401
 from cyberlab.challenges import web_upload  # noqa: E402,F401
+from cyberlab.challenges import php_core_lifecycle  # noqa: E402,F401

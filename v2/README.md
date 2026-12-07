@@ -1,17 +1,24 @@
 # cyberlab v2
 
-An offline cyber range for the cyber class. `cyberlab` starts deliberately
-vulnerable targets **on your own machine** (`127.0.0.1`), and you attack them
-with the real tools: Firefox, curl, sqlmap, nmap, Wireshark. It then checks
-your answers.
+An offline cyber range for learners, educators, and security practitioners.
+`cyberlab` starts deliberately vulnerable targets **on your own machine**
+(`127.0.0.1`) or creates synthetic evidence, then guides you through analysis,
+defense, and a post-lesson review. Challenges build practical skills from
+beginner foundations to expert-oriented evidence and remediation work.
+
+- **Learners:** guided goals, progressive hints, answer checks, and plain-language debriefs.
+- **Educators:** synthetic/local-only activities, course alignment, and follow-up prompts.
+- **Practitioners:** realistic evidence formats, root-cause analysis, mitigations, and vetted references.
 
 - **Runs on a stock Linux Mint** (Python 3.10+, standard library only). No internet.
 - **Nothing leaves your machine.** Targets only listen on 127.0.0.1.
 - **Your flags are yours.** Each workspace gets its own secret, so every
   student's flags are different.
 
-The real tools come from the offline tools pack (`v2/tools-pack/`). The labs
-also work with just Firefox and curl.
+The real tools come from the offline tools pack (`v2/tools-pack/`). Most web
+labs also work with just Firefox and curl. The PHP postmortem needs PHP CLI
+and starts a harmless demo server bound to `127.0.0.1`; it never runs an
+affected PHP build.
 
 ## Set up (once)
 
@@ -25,6 +32,67 @@ cd v2
 
 Open a new terminal if it asks you to. Until then, `./bin/cyberlab` works the same.
 
+The PHP security-postmortem lesson has an extra PHP CLI prerequisite.
+When using it, check the runtime with:
+
+```bash
+sh php-lesson/setup.sh
+```
+
+If PHP CLI is missing on Linux Mint, install it with `sudo apt install php-cli`.
+The helper reports the installed version; check your distribution's security
+updates for the October 2026 PHP fixes because vendors may backport patches
+without changing the upstream version number. The lesson will not run a
+vulnerable PHP runtime or expose its demo server beyond `127.0.0.1`.
+See the [PHP postmortem lesson guide](php-lesson/README.md) for the learning
+sequence, audience paths, and references.
+
+## Optional tools for lessons
+
+The synthetic log exercises print copyable `grep` commands when they start.
+`grep`, `awk`, `sed`, `sort`, `uniq`, `cut`, and `head` are standard Linux
+utilities, so log analysis needs no extra security-tool installation. Confirm
+they are available with:
+
+```bash
+command -v grep awk sed sort uniq cut head
+```
+
+Install only the optional packages required by the lessons you plan to use
+(Linux Mint / Ubuntu):
+
+```bash
+sudo apt update
+sudo apt install curl                 # web requests and local service checks
+sudo apt install nmap                 # net-nmap
+sudo apt install tshark wireshark     # supplied packet captures
+sudo apt install gobuster             # optional directory discovery
+sudo apt install john                 # dict-john
+sudo apt install hydra                # dict-hydra
+```
+
+For a classroom machine that needs every command-line dependency, including
+the optional PHP CLI lesson, install them together:
+
+```bash
+sudo apt update
+sudo apt install python3 curl nmap tshark wireshark gobuster john hydra netcat-openbsd php-cli
+```
+
+APT installs the selected packages' system dependencies automatically. Cyberlab
+itself needs only Python 3.10+ and the standard library—no `pip install` step.
+The offline tools pack bundles dependencies for its security tools, but not
+Python or PHP CLI. `sqlmap` and `nikto` are included in that pack but are not
+needed for the built-in exercises.
+
+`php-cli` setup is documented above. If you have the offline class bundle or
+tools pack, follow its matching installer instructions in
+[`tools-pack/README.md`](tools-pack/README.md); the pack includes dependencies
+and package licenses. Do not mix bundles for different distributions or CPU
+architectures. All scanning/authentication exercises are limited to the
+Cyberlab challenge and its loopback `127.0.0.1` target; packet-capture lessons
+use supplied files, not live traffic.
+
 ## Use it
 
 ```bash
@@ -33,6 +101,8 @@ cyberlab start web-sqli            # starts the target and shows the goal
 cyberlab hint web-sqli             # one more hint each time
 cyberlab submit web-sqli FLAG{...} # check your answer
 cyberlab learn web-sqli             # review the lesson, commands and defenses
+cyberlab start php-core-lifecycle   # loopback-only PHP lifecycle demo (requires PHP CLI)
+cyberlab submit php-core-lifecycle REQUEST-B
 cyberlab learn                     # HTML page of everything you've solved
 cyberlab stop                      # stop every running target
 cyberlab report --name "Your Name" -o ~/Desktop/report.txt   # progress to hand in
@@ -64,6 +134,7 @@ Your progress, the targets' logs and any challenge files live in `~/cyberlab/`
 | `web-idor` | web | easy | Access a record without an object-level permission check |
 | `web-session` | web | easy | Forge an unsigned JWT role claim; compare signature verification |
 | `web-upload` | web | medium | Bypass a double-extension upload check; compare private storage and validation |
+| `php-core-lifecycle` | web | medium | Compare safe PHP request-lifecycle scenarios on localhost |
 | `web-gobuster` | web | medium | Find a forgotten directory and its exposed backup |
 | `net-http-creds` | network | easy | Recover a password sent in cleartext HTTP |
 | `net-port-scan` | network | medium | Find the host port-scanning the server |
@@ -95,6 +166,7 @@ More are coming: see [DESIGN.md](DESIGN.md).
 | `web-upload` | Unit 5; 5.1 Application and Data Vulnerabilities and Attacks | Analyze Risk, Mitigate Risk, Detect Attacks |
 | `web-gobuster` | Unit 5; 5.1 Application and Data Vulnerabilities and Attacks | Analyze Risk, Detect Attacks |
 | `web-log-forensics` | Unit 5; 5.6 Detecting Attacks on Data and Applications | Detect Attacks, Analyze Risk, Mitigate Risk |
+| `php-core-lifecycle` | Unit 5; 5.1 Application and Data Vulnerabilities and Attacks, 5.5 Protecting Applications | Analyze Risk, Mitigate Risk, Detect Attacks |
 
 `cyberlab learn <id>` shows the challenge's alignment alongside its debrief.
 
